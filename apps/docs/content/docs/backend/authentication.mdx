@@ -1,0 +1,75 @@
+---
+title: Firebase Authentication Implementation
+description: Complete guide to Firebase Authentication implementation in the backend
+---
+
+# Firebase Authentication Implementation
+
+## Overview
+
+This implementation uses **Firebase Authentication** via Firebase Admin SDK for user management and authentication.
+
+## Architecture
+
+### Services Layer (`src/application/services/`)
+
+- **`auth.service.ts`**: Firebase Auth operations (create user, verify tokens, generate custom tokens)
+- **`user.service.ts`**: User business logic (syncs Firebase Auth with Firestore)
+- **`task.service.ts`**: Task business logic
+
+### Repositories Layer (`src/infrastructure/repositories/`)
+
+- **`user.repository.impl.ts`**: Firestore user repository
+- **`task.repository.impl.ts`**: Firestore task repository
+
+### Routes Layer (`src/presentation/routes/`)
+
+- **`auth.routes.ts`**: Authentication endpoints (signup, login, logout, me)
+- **`task.routes.ts`**: Task endpoints (protected with auth middleware)
+- **`user.routes.ts`**: User endpoints
+
+## Authentication Flow
+
+1. **Signup/Login**: Backend creates/verifies user in Firebase Auth and returns a **custom token**
+2. **Token Exchange**: Frontend should exchange custom token for ID token using Firebase Client SDK
+3. **API Requests**: Frontend sends ID token in `Authorization: Bearer <id-token>` header
+4. **Token Verification**: Backend verifies ID token using Firebase Admin SDK
+
+## Backend Endpoints
+
+### Authentication Routes (`/api/auth`)
+
+1. **POST `/api/auth/signup`** - Create a new user account
+   - Body: `{ "email": "user@example.com" }`
+   - Returns: `{ "user": {...}, "token": "<custom-token>" }`
+
+2. **POST `/api/auth/login`** - Login with email
+   - Body: `{ "email": "user@example.com" }`
+   - Returns: `{ "user": {...}, "token": "<custom-token>" }`
+
+3. **GET `/api/auth/me`** - Get current authenticated user
+   - Header: `Authorization: Bearer <id-token>`
+   - Returns: `{ "id": "...", "email": "...", "createdAt": "..." }`
+
+4. **POST `/api/auth/logout`** - Logout
+   - Returns: `{ "message": "Logged out successfully" }`
+
+## Firebase Features Used
+
+- **Firebase Admin Auth**: User creation, token generation, token verification
+- **Firestore**: User and task data storage
+- **Custom Tokens**: For authentication (exchanged for ID tokens on client)
+
+## Mock Users
+
+The following users are automatically created in Firebase Auth and Firestore on server startup:
+- `test@example.com`
+- `admin@test.com`
+- `user@demo.com`
+
+## Security
+
+- All task routes are protected with `authenticate` middleware
+- Tasks are scoped to users (users can only access their own tasks)
+- Firebase ID tokens are verified on every protected request
+

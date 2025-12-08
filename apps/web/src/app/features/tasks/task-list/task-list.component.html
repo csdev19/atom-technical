@@ -1,0 +1,39 @@
+<div class="task-list-container">
+  <mat-toolbar color="primary" class="toolbar">
+    <span>My Tasks</span>
+    <span class="spacer"></span>
+    <button mat-icon-button (click)="logout()" aria-label="Logout">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="content-container">
+    <app-task-form (create)="onCreateTask($event)"></app-task-form>
+
+    @if (isLoading()) {
+      <div class="spinner-container">
+        <app-loading-spinner></app-loading-spinner>
+      </div>
+    } @else if (error()) {
+      <div class="error-container">
+        <app-error-message [message]="error()"></app-error-message>
+      </div>
+    } @else {
+      <div class="tasks-list">
+        @for (task of tasks(); track task.id) {
+          <app-task-item 
+            [task]="task" 
+            (toggle)="onToggleTask(task)"
+            (delete)="onDeleteTask(task.id)"
+            (edit)="onEditTask(task)">
+          </app-task-item>
+        } @empty {
+          <div class="empty-state">
+            No tasks yet. Create one above!
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+

@@ -1,0 +1,112 @@
+---
+title: Firebase Environment Setup
+description: Guide for setting up Firebase environment variables for local development and Cloud Functions
+---
+
+# Firebase Environment Variables Setup
+
+## Required Environment Variables
+
+### For Local Development
+
+```bash
+# .env file in apps/server/
+GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/service-account-key.json
+GCLOUD_PROJECT=your-project-id
+```
+
+### For Cloud Functions Deployment
+
+No environment variables needed! Cloud Functions automatically use Application Default Credentials.
+
+## Where to Get Firebase Credentials
+
+### Step 1: Create/Select Firebase Project
+
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Click "Add project" or select an existing project
+3. Note your **Project ID** (shown in project settings)
+
+### Step 2: Get Service Account Key
+
+1. In Firebase Console, go to **Project Settings** (gear icon)
+2. Go to **Service Accounts** tab
+3. Click **Generate New Private Key**
+4. Download the JSON file
+5. **Keep this file secure!** Never commit it to git.
+
+### Step 3: Configure Environment Variables
+
+Create `apps/server/.env`:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/service-account-key.json
+GCLOUD_PROJECT=your-project-id
+```
+
+**Example:**
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/Users/yourname/Downloads/my-project-firebase-adminsdk.json
+GCLOUD_PROJECT=my-project-123
+```
+
+## Quick Start
+
+1. **Get Service Account Key**:
+   - Go to [Firebase Console](https://console.firebase.google.com/)
+   - Project Settings → Service Accounts
+   - Click "Generate New Private Key"
+   - Download the JSON file
+
+2. **Create `.env` file**:
+   ```bash
+   cd apps/server
+   echo "GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/service-account-key.json" > .env
+   echo "GCLOUD_PROJECT=your-project-id" >> .env
+   ```
+
+3. **Start Server**:
+   ```bash
+   cd apps/server
+   pnpm dev
+   ```
+
+## Environment Variables Summary
+
+| Variable | Required | Description | Example |
+|----------|----------|-------------|---------|
+| `GOOGLE_APPLICATION_CREDENTIALS` | For local dev | Path to service account JSON file | `/path/to/key.json` |
+| `GCLOUD_PROJECT` | For local dev | Firebase project ID | `my-project-123` |
+| `FIREBASE_PROJECT_ID` | Alternative | Firebase project ID (alternative) | `my-project-123` |
+
+## Security Notes
+
+⚠️ **Important**: 
+- Never commit `.env` files or service account keys to git
+- Add `.env` to `.gitignore` (already done)
+- Service account keys have full access to your Firebase project
+- For production, use Cloud Functions which automatically handle credentials
+
+## Troubleshooting
+
+### Error: "Unable to detect a Project Id"
+
+**Solution**: Set `GCLOUD_PROJECT` or `FIREBASE_PROJECT_ID` environment variable:
+```bash
+export GCLOUD_PROJECT=your-project-id
+```
+
+### Error: "Permission denied" or "Unauthorized"
+
+**Solution**: Make sure your service account has proper permissions:
+- Go to Firebase Console → Project Settings → Service Accounts
+- Ensure the service account has "Firestore User" or "Owner" role
+- In Google Cloud Console, verify IAM permissions
+
+### Error: "File not found" (GOOGLE_APPLICATION_CREDENTIALS)
+
+**Solution**: Use absolute path:
+```bash
+export GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/service-account-key.json
+```
+

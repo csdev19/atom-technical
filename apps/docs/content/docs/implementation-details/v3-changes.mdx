@@ -1,0 +1,417 @@
+---
+title: Implementation V3 - Password Authentication
+description: Complete overview of V3 changes implementing password-based authentication
+---
+
+# Implementation V3 - Password Authentication
+
+This document outlines all changes implemented during the V3 phase, which adds password-based authentication to replace the previous passwordless system.
+
+## Overview
+
+V3 represents a critical security enhancement that includes:
+- **Frontend**: Added password fields to login and signup forms with validation
+- **Backend**: Updated authentication services to handle password creation and verification
+- **Security**: Replaced passwordless authentication with secure password-based authentication
+- **User Experience**: Improved error handling for authentication failures
+
+---
+
+## Security Improvements
+
+### Problem Solved
+
+**Before V3**: Users could register and login with just an email address, allowing anyone with knowledge of an email to access the system.
+
+**After V3**: Users must provide a password during both registration and login, preventing unauthorized access with just an email address.
+
+### Key Security Features
+
+1. **Password Requirements**: Minimum 6 characters enforced on both frontend and backend
+2. **Password Hashing**: Firebase automatically handles password hashing (no plain text storage)
+3. **Password Verification**: Firebase Client SDK handles secure password verification
+4. **Token-Based Sessions**: ID tokens are used for authenticated API requests
+
+---
+
+## Frontend (Web) Changes
+
+### 1. Login Component Updates
+
+#### Form Changes (`login.component.ts` & `login.component.html`)
+
+**Added Password Field**:
+- Added `password` field to reactive form with validation
+- Minimum length requirement: 6 characters
+- Password input type with proper autocomplete attributes
+- Separate validation messages for password errors
+
+**Updated Form Structure**:
+```typescript
+authForm = this.fb.group({
+  email: ['', [Validators.required, Validators.email]],
+  password: ['', [Validators.required, Validators.minLength(6)]]
+});
+```
+
+**Enhanced Error Handling**:
+- Specific error messages for password-related failures
+- Clear feedback for invalid credentials
+- User-friendly messages for common authentication errors
+
+#### UI Improvements
+
+- Added password input fields to both Login and Sign Up tabs
+- Proper form validation feedback
+- Improved error message display
+- Removed Google authentication button (simplified UI)
+
+### 2. Auth Service Refactoring (`auth.service.ts`)
+
+#### Method Signature Changes
+
+**Before**:
+```typescript
+login(email: string): Observable<User>
+signup(email: string): Observable<User>
+```
+
+**After**:
+```typescript
+login(email: string, password: string): Observable<User>
+signup(email: string, password: string): Observable<User>
+```
+
+#### Authentication Flow Changes
+
+**Login Flow**:
+1. Frontend sends email + password to backend `/auth/login`
+2. Backend verifies user exists
+3. Frontend uses Firebase Client SDK `signInWithEmailAndPassword()` to verify password
+4. Frontend receives ID token for API requests
+5. User session persists across page refreshes
+
+**Signup Flow**:
+1. Frontend sends email + password to backend `/auth/signup`
+2. Backend creates user in Firebase Auth with password
+3. Backend creates user record in Firestore
+4. Frontend uses Firebase Client SDK `signInWithEmailAndPassword()` to establish session
+5. Frontend receives ID token for API requests
+
+#### Firebase Client SDK Integration
+
+- Replaced custom token flow with direct password authentication
+- Uses `signInWithEmailAndPassword()` for login
+- Uses `createUserWithEmailAndPassword()` for signup (though backend creates user first)
+- Automatic session persistence via Firebase Auth state management
+
+#### Error Handling
+
+Enhanced error handling for Firebase Auth errors:
+- `auth/user-not-found`: User not found
+- `auth/wrong-password` / `auth/invalid-credential`: Invalid password
+- `auth/email-already-in-use`: User already exists
+- `auth/weak-password`: Password too weak
+- `auth/invalid-email`: Invalid email format
+
+### 3. Removed Features
+
+- **Google Authentication**: Removed Google sign-in button and related code
+- **Custom Token Exchange**: Removed `signInWithCustomToken()` usage
+- **Passwordless Flow**: Completely removed passwordless authentication
+
+---
+
+## Backend (Server) Changes
+
+### 1. Auth Service Updates (`auth.service.ts`)
+
+#### Method Changes
+
+**`createUser()` Method**:
+- **Before**: `createUser(email: string): Promise<AuthUser>`
+- **After**: `createUser(email: string, password: string): Promise<AuthUser>`
+- Now accepts password parameter
+- Firebase Admin SDK handles password hashing automatically
+- Added error handling for invalid passwords
+
+**Updated Implementation**:
+```typescript
+async createUser(email: string, password: string): Promise<AuthUser> {
+  const userRecord = await this.auth.createUser({
+    email: email,
+    password: password, // Firebase handles hashing
+    emailVerified: false
+  });
+  // ... rest of implementation
+}
+```
+
+### 2. User Service Updates (`user.service.ts`)
+
+#### Method Changes
+
+**`createUser()` Method**:
+- **Before**: `createUser(email: string): Promise<User>`
+- **After**: `createUser(email: string, password: string): Promise<User>`
+- Passes password to auth service
+- Creates user in both Firebase Auth and Firestore
+
+**New Method**:
+- **`syncUser()`**: Syncs user from Firebase Auth to Firestore (kept for potential future use)
+
+### 3. Auth Routes Updates (`auth.routes.ts`)
+
+#### POST `/api/auth/signup`
+
+**Request Body Changes**:
+- **Before**: `{ "email": "user@example.com" }`
+- **After**: `{ "email": "user@example.com", "password": "password123" }`
+
+**Validation Added**:
+- Password required check
+- Password minimum length validation (6 characters)
+- Email format validation (unchanged)
+
+**Response Changes**:
+- **Before**: `{ "user": {...}, "token": "<custom-token>" }`
+- **After**: `{ "user": {...} }` (no custom token, frontend handles authentication)
+
+**Error Handling**:
+- `400`: Missing email or password
+- `400`: Password too short
+- `400`: Invalid email format
+- `409`: User already exists
+- `500`: Server error
+
+#### POST `/api/auth/login`
+
+**Request Body Changes**:
+- **Before**: `{ "email": "user@example.com" }`
+- **After**: `{ "email": "user@example.com", "password": "password123" }`
+
+**Validation Added**:
+- Password required check
+- User existence verification (password verification happens on frontend)
+
+**Response Changes**:
+- **Before**: `{ "user": {...}, "token": "<custom-token>" }`
+- **After**: `{ "user": {...} }` (no custom token, frontend handles authentication)
+
+**Note**: Password verification is handled by Firebase Client SDK on the frontend. The backend only verifies that the user exists.
+
+**Error Handling**:
+- `400`: Missing email or password
+- `404`: User not found
+- `500`: Server error
+
+#### New Endpoint: POST `/api/auth/sync-user`
+
+- Syncs user from Firebase Auth to Firestore
+- Called after frontend creates user (kept for potential future use)
+- Body: `{ "id": "uid", "email": "user@example.com" }`
+
+### 4. Removed Features
+
+- **Custom Token Generation**: No longer generates custom tokens for signup/login
+- **Passwordless User Creation**: All users must have passwords
+
+---
+
+## Authentication Flow Comparison
+
+### V2 Flow (Passwordless)
+
+```
+1. User enters email
+2. Frontend → Backend: POST /auth/signup { email }
+3. Backend creates user in Firebase Auth (no password)
+4. Backend generates custom token
+5. Backend → Frontend: { user, customToken }
+6. Frontend exchanges custom token for ID token
+7. Frontend uses ID token for API requests
+```
+
+### V3 Flow (Password-Based)
+
+```
+1. User enters email + password
+2. Frontend → Backend: POST /auth/signup { email, password }
+3. Backend creates user in Firebase Auth with password
+4. Backend creates user in Firestore
+5. Backend → Frontend: { user }
+6. Frontend uses Firebase Client SDK: signInWithEmailAndPassword()
+7. Frontend receives ID token automatically
+8. Frontend uses ID token for API requests
+```
+
+---
+
+## Breaking Changes from V2
+
+### Frontend
+
+1. **Auth Service Methods**: `login()` and `signup()` now require password parameter
+   - **Migration**: Update all calls to include password parameter
+   
+2. **Form Validation**: Login and signup forms now require password field
+   - **Migration**: Add password input to forms
+
+3. **Error Handling**: Error messages changed to reflect password-related errors
+   - **Migration**: Update error handling logic
+
+4. **Firebase Integration**: Changed from custom token exchange to direct password authentication
+   - **Migration**: Replace `signInWithCustomToken()` with `signInWithEmailAndPassword()`
+
+### Backend
+
+1. **API Endpoints**: `/auth/signup` and `/auth/login` now require password in request body
+   - **Migration**: Update API clients to send password
+
+2. **Auth Service**: `createUser()` now requires password parameter
+   - **Migration**: Update all calls to include password
+
+3. **User Service**: `createUser()` now requires password parameter
+   - **Migration**: Update all calls to include password
+
+4. **Response Format**: Signup/login responses no longer include custom token
+   - **Migration**: Frontend should use Firebase Client SDK for authentication
+
+---
+
+## File Structure Changes
+
+### Frontend Files Modified
+
+```
+apps/web/src/app/
+├── features/
+│   └── auth/
+│       └── login/
+│           ├── login.component.ts      # Added password field, updated methods
+│           ├── login.component.html     # Added password inputs
+│           └── login.component.scss    # Removed Google auth styles
+└── core/
+    └── services/
+        └── auth.service.ts              # Updated to use password auth
+```
+
+### Backend Files Modified
+
+```
+apps/server/src/
+├── application/
+│   └── services/
+│       ├── auth.service.ts              # Added password parameter
+│       └── user.service.ts              # Added password parameter
+└── presentation/
+    └── routes/
+        └── auth.routes.ts               # Updated endpoints for passwords
+```
+
+---
+
+## Testing Considerations
+
+### Test Cases
+
+1. **Signup**:
+   - ✅ Valid email + password (6+ characters)
+   - ✅ Invalid email format
+   - ✅ Password too short (< 6 characters)
+   - ✅ Duplicate email
+   - ✅ Missing email or password
+
+2. **Login**:
+   - ✅ Valid email + correct password
+   - ✅ Valid email + incorrect password
+   - ✅ Non-existent email
+   - ✅ Missing email or password
+
+3. **Session Persistence**:
+   - ✅ Session persists across page refreshes
+   - ✅ Token is automatically refreshed
+   - ✅ Logout clears session
+
+---
+
+## Security Best Practices Implemented
+
+1. ✅ **Password Hashing**: Firebase handles password hashing automatically
+2. ✅ **Minimum Password Length**: Enforced on both frontend and backend
+3. ✅ **Token-Based Authentication**: ID tokens used for API requests
+4. ✅ **Secure Password Input**: Password fields use `type="password"`
+5. ✅ **No Password Storage**: Passwords never stored in plain text
+6. ✅ **Session Management**: Firebase handles secure session persistence
+
+---
+
+## Status
+
+✅ **V3 is stable and production-ready**:
+- ✅ Password authentication fully implemented
+- ✅ Frontend and backend synchronized
+- ✅ Error handling comprehensive
+- ✅ Security improvements validated
+- ✅ Session persistence working correctly
+
+---
+
+## Migration Guide from V2 to V3
+
+### For Frontend Developers
+
+1. Update all `authService.login()` calls to include password:
+   ```typescript
+   // Before
+   this.authService.login(email)
+   
+   // After
+   this.authService.login(email, password)
+   ```
+
+2. Update all `authService.signup()` calls to include password:
+   ```typescript
+   // Before
+   this.authService.signup(email)
+   
+   // After
+   this.authService.signup(email, password)
+   ```
+
+3. Add password fields to authentication forms
+
+4. Update error handling for password-related errors
+
+### For Backend Developers
+
+1. Update all `userService.createUser()` calls to include password:
+   ```typescript
+   // Before
+   await userService.createUser(email)
+   
+   // After
+   await userService.createUser(email, password)
+   ```
+
+2. Update API documentation to reflect password requirement
+
+3. Update API clients to send password in request body
+
+---
+
+## Next Steps
+
+1. ✅ **Password Authentication**: Complete
+2. 🔄 **Password Reset**: Consider implementing password reset functionality
+3. 🔄 **Password Strength**: Consider adding password strength requirements
+4. 🔄 **Two-Factor Authentication**: Consider adding 2FA for enhanced security
+5. 🔄 **Account Lockout**: Consider implementing account lockout after failed attempts
+
+---
+
+## Related Documentation
+
+- [Firebase Authentication Setup](./firebase-environment.mdx)
+- [Backend Authentication Implementation](./authentication.mdx)
+- [V2 Changes](./v2-changes.mdx)

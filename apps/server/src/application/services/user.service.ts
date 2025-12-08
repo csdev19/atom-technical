@@ -5,9 +5,9 @@ import { User } from '../../domain/entities/user.entity';
 export class UserService {
   private authService = new AuthService();
 
-  async createUser(email: string): Promise<User> {
-    // Create user in Firebase Auth
-    const authUser = await this.authService.createUser(email);
+  async createUser(email: string, password: string): Promise<User> {
+    // Create user in Firebase Auth with password
+    const authUser = await this.authService.createUser(email, password);
     
     // Create corresponding user in Firestore
     const user = new User(
@@ -16,6 +16,19 @@ export class UserService {
       authUser.createdAt
     );
     
+    await userRepository.create(user);
+    return user;
+  }
+
+  async syncUser(uid: string, email: string): Promise<User> {
+    // Sync user from Firebase Auth to Firestore (called after frontend creates user)
+    const existingUser = await userRepository.findById(uid);
+    if (existingUser) {
+      return existingUser;
+    }
+    
+    // Create user in Firestore if doesn't exist
+    const user = new User(uid, email, new Date());
     await userRepository.create(user);
     return user;
   }
@@ -33,29 +46,6 @@ export class UserService {
 
   async getUserById(uid: string): Promise<User | null> {
     return await userRepository.findById(uid);
-  }
-
-  async initializeMockUsers() {
-    const mockUsers = [
-      { email: 'test@example.com' },
-      { email: 'admin@test.com' },
-      { email: 'user@demo.com' }
-    ];
-
-    for (const mockUser of mockUsers) {
-      try {
-        const existing = await this.getUserByEmail(mockUser.email);
-        if (!existing) {
-          await this.createUser(mockUser.email);
-          console.log(`✅ Created mock user: ${mockUser.email}`);
-        }
-      } catch (error: any) {
-        // User might already exist in Firebase Auth but not in Firestore
-        if (error.message !== 'User already exists') {
-          console.error(`Error creating mock user ${mockUser.email}:`, error);
-        }
-      }
-    }
   }
 }
 

@@ -2,14 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HttpService {
   private http = inject(HttpClient);
-  // TODO: Move to environment configuration
-  private apiUrl = 'http://localhost:3000/api';
+  private apiUrl = environment.apiUrl;
 
   get<T>(url: string): Observable<T> {
     return this.http.get<T>(`${this.apiUrl}/${url}`).pipe(
@@ -45,7 +45,8 @@ export class HttpService {
       errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
     }
     console.error(errorMessage);
-    return throwError(() => new Error(errorMessage));
+    // Preserve the HttpErrorResponse so status codes can be accessed
+    return throwError(() => error);
   }
 }
 

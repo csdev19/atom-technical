@@ -13,7 +13,8 @@ export class FirestoreTaskRepository implements TaskRepository {
         .where('userId', '==', userId)
         .get();
 
-      return snapshot.docs.map(doc => {
+      // Map to Task objects
+      const tasks = snapshot.docs.map(doc => {
         const data = doc.data();
         return new Task(
           doc.id,
@@ -25,6 +26,10 @@ export class FirestoreTaskRepository implements TaskRepository {
           data.updatedAt?.toDate() || new Date()
         );
       });
+
+      // Sort in memory by createdAt descending (newest first)
+      // This avoids needing a Firestore composite index
+      return tasks.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error) {
       console.error('Error finding tasks by userId:', error);
       throw error;
@@ -33,6 +38,8 @@ export class FirestoreTaskRepository implements TaskRepository {
 
   async create(task: Task): Promise<Task> {
     try {
+      // If we provided an ID, use it. If not, we could use .add() but 
+      // the service currently generates an ID.
       const docRef = db.collection(COLLECTION_NAME).doc(task.id);
       
       await docRef.set({
@@ -67,7 +74,7 @@ export class FirestoreTaskRepository implements TaskRepository {
       if (taskUpdate.title !== undefined) updateData.title = taskUpdate.title;
       if (taskUpdate.description !== undefined) updateData.description = taskUpdate.description;
       if (taskUpdate.completed !== undefined) updateData.completed = taskUpdate.completed;
-      if (taskUpdate.userId !== undefined) updateData.userId = taskUpdate.userId;
+      // Note: We typically don't update userId
 
       await docRef.update(updateData);
 

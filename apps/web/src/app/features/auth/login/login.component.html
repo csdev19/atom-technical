@@ -1,35 +1,126 @@
 <div class="login-container">
   <mat-card class="login-card">
     <mat-card-header>
-      <mat-card-title>Login</mat-card-title>
+      <mat-card-title>{{ titleText() }}</mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Email</mat-label>
-          <input matInput formControlName="email" placeholder="Enter your email" type="email">
-          @if (loginForm.get('email')?.hasError('required')) {
-            <mat-error>Email is required</mat-error>
-          }
-          @if (loginForm.get('email')?.hasError('email')) {
-            <mat-error>Please enter a valid email</mat-error>
-          }
-        </mat-form-field>
-        
-        @if (errorMessage()) {
-          <p class="error-message">{{ errorMessage() }}</p>
-        }
+      <mat-tab-group [selectedIndex]="selectedTabIndex()" (selectedIndexChange)="onTabChange($event)">
+        <mat-tab label="Login">
+          <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="auth-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email</mat-label>
+              <input 
+                matInput 
+                formControlName="email" 
+                placeholder="Enter your email" 
+                type="email"
+                autocomplete="email"
+              >
+              @if (authForm.get('email')?.hasError('required') && authForm.get('email')?.touched) {
+                <mat-error>Email is required</mat-error>
+              }
+              @if (authForm.get('email')?.hasError('email') && authForm.get('email')?.touched) {
+                <mat-error>Please enter a valid email</mat-error>
+              }
+            </mat-form-field>
 
-        <div class="actions">
-          <button mat-raised-button color="primary" type="submit" [disabled]="loginForm.invalid || isLoading()">
-            @if (isLoading()) {
-              <span>Loading...</span>
-            } @else {
-              <span>Login</span>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Password</mat-label>
+              <input 
+                matInput 
+                formControlName="password" 
+                placeholder="Enter your password" 
+                type="password"
+                autocomplete="current-password"
+              >
+              @if (authForm.get('password')?.hasError('required') && authForm.get('password')?.touched) {
+                <mat-error>Password is required</mat-error>
+              }
+              @if (authForm.get('password')?.hasError('minlength') && authForm.get('password')?.touched) {
+                <mat-error>Password must be at least 6 characters</mat-error>
+              }
+            </mat-form-field>
+            
+            @if (errorMessage()) {
+              <p class="error-message">{{ errorMessage() }}</p>
             }
-          </button>
-        </div>
-      </form>
+
+            <div class="actions">
+              <button 
+                mat-raised-button 
+                color="primary" 
+                type="submit" 
+                class="full-width"
+                [disabled]="authForm.invalid || isLoading()"
+              >
+                @if (isLoading()) {
+                  <span>Loading...</span>
+                } @else {
+                  <span>Login</span>
+                }
+              </button>
+            </div>
+          </form>
+        </mat-tab>
+        
+        <mat-tab label="Sign Up">
+          <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="auth-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email</mat-label>
+              <input 
+                matInput 
+                formControlName="email" 
+                placeholder="Enter your email" 
+                type="email"
+                autocomplete="email"
+              >
+              @if (authForm.get('email')?.hasError('required') && authForm.get('email')?.touched) {
+                <mat-error>Email is required</mat-error>
+              }
+              @if (authForm.get('email')?.hasError('email') && authForm.get('email')?.touched) {
+                <mat-error>Please enter a valid email</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Password</mat-label>
+              <input 
+                matInput 
+                formControlName="password" 
+                placeholder="Enter your password" 
+                type="password"
+                autocomplete="new-password"
+              >
+              @if (authForm.get('password')?.hasError('required') && authForm.get('password')?.touched) {
+                <mat-error>Password is required</mat-error>
+              }
+              @if (authForm.get('password')?.hasError('minlength') && authForm.get('password')?.touched) {
+                <mat-error>Password must be at least 6 characters</mat-error>
+              }
+            </mat-form-field>
+            
+            @if (errorMessage()) {
+              <p class="error-message">{{ errorMessage() }}</p>
+            }
+
+            <div class="actions">
+              <button 
+                mat-raised-button 
+                color="primary" 
+                type="submit" 
+                class="full-width"
+                [disabled]="authForm.invalid || isLoading()"
+              >
+                @if (isLoading()) {
+                  <span>Creating Account...</span>
+                } @else {
+                  <span>Sign Up</span>
+                }
+              </button>
+            </div>
+          </form>
+        </mat-tab>
+      </mat-tab-group>
     </mat-card-content>
   </mat-card>
 </div>

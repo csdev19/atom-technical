@@ -11,10 +11,11 @@ export interface AuthUser {
 export class AuthService {
   private auth = getAuth();
 
-  async createUser(email: string): Promise<AuthUser> {
+  async createUser(email: string, password: string): Promise<AuthUser> {
     try {
       const userRecord = await this.auth.createUser({
         email: email,
+        password: password, // Firebase Admin SDK handles password hashing
         emailVerified: false
       });
 
@@ -27,6 +28,9 @@ export class AuthService {
     } catch (error: any) {
       if (error.code === 'auth/email-already-exists') {
         throw new Error('User already exists');
+      }
+      if (error.code === 'auth/invalid-password') {
+        throw new Error('Invalid password');
       }
       throw error;
     }

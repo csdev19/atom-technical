@@ -1,0 +1,373 @@
+---
+title: Especificación de Implementación
+description: Arquitectura detallada, estructura de carpetas, modelos de datos y especificaciones técnicas
+---
+
+# Especificación de Implementación - Challenge Técnico
+
+## Arquitectura General
+
+### Estructura del Proyecto
+
+```bash
+atom-technical/
+├── apps/
+│   ├── web/              # Angular Frontend (Angular 21)
+│   └── server/           # Express Backend + Cloud Functions
+├── packages/
+│   └── ui/               # Shared UI Components Library
+└── docs/                  # Documentation (Fumadocs)
+```
+
+## Frontend - Angular Application
+
+### Estructura de Carpetas
+
+```bash
+apps/web/
+├── src/
+│   ├── app/
+│   │   ├── core/                    # Core module (singleton services)
+│   │   │   ├── services/
+│   │   │   │   ├── auth.service.ts
+│   │   │   │   ├── task.service.ts
+│   │   │   │   └── http.service.ts
+│   │   │   ├── guards/
+│   │   │   │   └── auth.guard.ts
+│   │   │   ├── interceptors/
+│   │   │   │   └── http.interceptor.ts
+│   │   │   └── models/
+│   │   │       ├── user.model.ts
+│   │   │       └── task.model.ts
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   │   ├── login/
+│   │   │   │   │   ├── login.component.ts
+│   │   │   │   │   ├── login.component.html
+│   │   │   │   │   ├── login.component.scss
+│   │   │   │   │   └── login.component.spec.ts
+│   │   │   │   └── user-dialog/
+│   │   │   │       └── user-dialog.component.ts
+│   │   │   └── tasks/
+│   │   │       ├── task-list/
+│   │   │       │   ├── task-list.component.ts
+│   │   │       │   ├── task-list.component.html
+│   │   │       │   └── task-list.component.scss
+│   │   │       ├── task-item/
+│   │   │       │   ├── task-item.component.ts
+│   │   │       │   ├── task-item.component.html
+│   │   │       │   └── task-item.component.scss
+│   │   │       ├── task-form/
+│   │   │       │   ├── task-form.component.ts
+│   │   │       │   ├── task-form.component.html
+│   │   │       │   └── task-form.component.scss
+│   │   │       └── task-edit-dialog/
+│   │   │           └── task-edit-dialog.component.ts
+│   │   ├── shared/
+│   │   │   ├── components/
+│   │   │   │   ├── loading-spinner/
+│   │   │   │   └── error-message/
+│   │   │   ├── directives/
+│   │   │   └── pipes/
+│   │   ├── app.routes.ts
+│   │   ├── app.config.ts
+│   │   └── app.component.ts
+│   └── assets/
+│       └── styles/
+│           └── _variables.scss
+```
+
+### Modelos de Datos
+
+#### User Model
+
+```typescript
+export interface User {
+  id: string;
+  email: string;
+  createdAt: Date;
+}
+```
+
+#### Task Model
+
+```typescript
+export interface Task {
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  completed: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+### Servicios
+
+#### AuthService
+
+- `login(email: string): Observable<User>`
+- `createUser(email: string): Observable<User>`
+- `getCurrentUser(): Observable<User | null>`
+- `logout(): void`
+
+#### TaskService
+
+- `getTasks(userId: string): Observable<Task[]>`
+- `createTask(task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Observable<Task>`
+- `updateTask(id: string, task: Partial<Task>): Observable<Task>`
+- `deleteTask(id: string): Observable<void>`
+- `toggleTaskComplete(id: string, completed: boolean): Observable<Task>`
+
+#### HttpService (Base)
+
+- Manejo centralizado de peticiones HTTP
+- Interceptores para autenticación
+- Manejo de errores global
+
+### Rutas
+
+```typescript
+export const routes: Routes = [
+  {
+    path: '',
+    redirectTo: '/login',
+    pathMatch: 'full'
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'tasks',
+    loadComponent: () => import('./features/tasks/task-list/task-list.component').then(m => m.TaskListComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: '**',
+    redirectTo: '/login'
+  }
+];
+```
+
+### Componentes Principales
+
+#### LoginComponent
+
+- Formulario reactivo con validación de email
+- Llamada a API para verificar usuario
+- Diálogo de confirmación para crear usuario
+- Navegación a página principal
+
+#### TaskListComponent
+
+- Lista de tareas con trackBy para optimización
+- Ordenamiento por fecha de creación
+- Integración de TaskFormComponent
+- Botón de logout
+
+#### TaskItemComponent
+
+- Display de título, descripción, fecha
+- Checkbox para completar/pendiente
+- Botones de editar y eliminar
+- Estados visuales (completado/pendiente)
+
+#### TaskFormComponent
+
+- Formulario reactivo para nueva tarea
+- Validaciones (título requerido)
+- Integración con TaskService
+
+### Guards
+
+#### AuthGuard
+
+- Verifica si el usuario está autenticado
+- Redirige a login si no está autenticado
+
+## Backend - Express + Cloud Functions
+
+### Estructura de Carpetas
+
+```bash
+apps/server/
+├── src/
+│   ├── domain/
+│   │   ├── entities/
+│   │   │   ├── user.entity.ts
+│   │   │   └── task.entity.ts
+│   │   ├── repositories/
+│   │   │   ├── user.repository.ts
+│   │   │   └── task.repository.ts
+│   │   └── factories/
+│   │       ├── user.factory.ts
+│   │       └── task.factory.ts
+│   ├── infrastructure/
+│   │   ├── firestore/
+│   │   │   ├── user.repository.impl.ts
+│   │   │   └── task.repository.impl.ts
+│   │   └── validators/
+│   │       ├── user.validator.ts
+│   │       └── task.validator.ts
+│   ├── application/
+│   │   ├── use-cases/
+│   │   │   ├── users/
+│   │   │   │   ├── find-user.use-case.ts
+│   │   │   │   └── create-user.use-case.ts
+│   │   │   └── tasks/
+│   │   │       ├── get-tasks.use-case.ts
+│   │   │       ├── create-task.use-case.ts
+│   │   │       ├── update-task.use-case.ts
+│   │   │       └── delete-task.use-case.ts
+│   │   └── dto/
+│   │       ├── user.dto.ts
+│   │       └── task.dto.ts
+│   ├── presentation/
+│   │   ├── controllers/
+│   │   │   ├── user.controller.ts
+│   │   │   └── task.controller.ts
+│   │   ├── middleware/
+│   │   │   ├── cors.middleware.ts
+│   │   │   ├── error-handler.middleware.ts
+│   │   │   └── validation.middleware.ts
+│   │   └── routes/
+│   │       ├── user.routes.ts
+│   │       └── task.routes.ts
+│   ├── index.ts
+│   └── functions.ts
+└── firebase.json
+```
+
+### Arquitectura Hexagonal (Ports & Adapters)
+
+#### Domain Layer (Core)
+
+- **Entities:** Modelos de dominio puros
+- **Repositories (Interfaces):** Contratos para persistencia
+- **Factories:** Creación de entidades
+
+#### Application Layer
+
+- **Use Cases:** Lógica de negocio
+- **DTOs:** Objetos de transferencia de datos
+
+#### Infrastructure Layer
+
+- **Repository Implementations:** Implementación con Firestore
+- **Validators:** Validación de datos
+
+#### Presentation Layer
+
+- **Controllers:** Manejo de HTTP requests/responses
+- **Routes:** Definición de endpoints
+- **Middleware:** CORS, error handling, validación
+
+### Endpoints del API
+
+#### Users
+
+```
+GET    /api/users/:email     - Buscar usuario por email
+POST   /api/users            - Crear nuevo usuario
+```
+
+#### Tasks
+
+```
+GET    /api/tasks            - Obtener todas las tareas del usuario
+POST   /api/tasks            - Crear nueva tarea
+PUT    /api/tasks/:id        - Actualizar tarea
+DELETE /api/tasks/:id        - Eliminar tarea
+```
+
+### Firestore Collections
+
+#### users
+
+```typescript
+{
+  id: string;
+  email: string;
+  createdAt: Timestamp;
+}
+```
+
+#### tasks
+
+```typescript
+{
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  completed: boolean;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+```
+
+### Seguridad
+
+- Validación de entrada en todos los endpoints
+- CORS configurado para dominio específico
+- Validación de userId en operaciones de tareas
+- Sanitización de datos de entrada
+
+## Testing Strategy
+
+### Frontend
+
+- Unit tests para servicios
+- Component tests con TestBed
+- Integration tests para flujos completos
+
+### Backend
+
+- Unit tests para use cases
+- Integration tests para endpoints
+- Repository tests con mocks
+
+## Estilo y Diseño
+
+### UI Framework
+
+- **Angular Material** para componentes base
+- **Tailwind CSS** para estilos personalizados
+- Variables SCSS para temas
+
+### Responsive Design
+
+- Mobile-first approach
+- Breakpoints: mobile (320px), tablet (768px), desktop (1024px)
+- Grid system flexible
+
+### Accesibilidad
+
+- ARIA labels en todos los elementos interactivos
+- Navegación por teclado
+- Contraste de colores WCAG AA
+- Focus states visibles
+
+## CI/CD
+
+### GitHub Actions
+
+- Lint y type checking
+- Unit tests
+- Build verification
+- Deploy a Firebase Hosting (frontend)
+- Deploy a Cloud Functions (backend)
+
+## Funcionalidades Extra (Opcionales)
+
+- Filtros de búsqueda por título/descripción
+- Filtros por estado (completadas/pendientes)
+- Categorías de tareas
+- Prioridades
+- Fechas de vencimiento
+- Notificaciones
+- Modo oscuro
+- Exportar tareas (JSON/CSV)
+

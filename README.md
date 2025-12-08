@@ -1,135 +1,260 @@
-# Turborepo starter
+# Atom Technical - Challenge Técnico
 
-This Turborepo starter is maintained by the Turborepo core team.
+Aplicación de lista de tareas desarrollada como challenge técnico, implementando las mejores prácticas de Angular y arquitectura hexagonal en el backend.
 
-## Using this example
+## 📋 Descripción del Proyecto
 
-Run the following command:
+Este proyecto es una aplicación completa de gestión de tareas que incluye:
 
-```sh
-npx create-turbo@latest
-```
+- **Frontend:** Aplicación Angular 21 con arquitectura basada en features
+- **Backend:** API REST con Express + TypeScript y Cloud Functions
+- **Base de Datos:** Firebase Firestore
+- **Documentación:** Sitio de documentación con Fumadocs
 
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+## 🏗️ Estructura del Monorepo
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+atom-technical/
+├── apps/
+│   ├── web/          # Angular Frontend Application
+│   ├── server/       # Express Backend + Cloud Functions
+│   └── docs/         # Fumadocs Documentation Site
+├── packages/
+│   ├── ui/           # Shared UI Components Library
+│   └── typescript-config/  # Shared TypeScript configurations
+└── pnpm-workspace.yaml
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## 🚀 Inicio Rápido
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+### Prerrequisitos
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+- Node.js >= 18
+- pnpm >= 9.0.0
+- Firebase CLI (para deploy)
 
-### Develop
+### Instalación
 
-To develop all apps and packages, run the following command:
+```bash
+# Instalar dependencias
+pnpm install
 
-```
-cd my-turborepo
+# Iniciar todos los proyectos en modo desarrollo
+pnpm dev
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+# O iniciar proyectos específicos
+pnpm --filter web dev      # Angular app (puerto 4200)
+pnpm --filter server dev   # Express server (puerto 3000)
+pnpm --filter docs dev     # Documentation (puerto 4000)
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## 📦 Aplicaciones
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+### Web (Angular)
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+Aplicación frontend desarrollada con Angular 21.
 
-### Remote Caching
+```bash
+# Desarrollo
+pnpm --filter web start
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+# Build
+pnpm --filter web build
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+# Tests
+pnpm --filter web test
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+**Tecnologías:**
+- Angular 21
+- Angular Material
+- Tailwind CSS
+- RxJS
+- TypeScript 5.9
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+### Server (Express + Cloud Functions)
 
+API REST con Express y TypeScript, deployable en Firebase Cloud Functions.
+
+```bash
+# Desarrollo local
+pnpm --filter server dev
+
+# Build
+pnpm --filter server build
+
+# Deploy a Cloud Functions
+pnpm --filter server deploy:functions
 ```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+**Tecnologías:**
+- Express 5
+- TypeScript
+- Firebase Cloud Functions
+- Firebase Firestore
+- Arquitectura Hexagonal (DDD)
+
+### Docs (Fumadocs)
+
+Sitio de documentación generado con Fumadocs y Next.js.
+
+```bash
+# Desarrollo
+pnpm --filter docs dev
+
+# Build
+pnpm --filter docs build
 ```
 
-## Useful Links
+**Acceso:** http://localhost:4000
 
-Learn more about the power of Turborepo:
+## 📚 Documentación
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+La documentación completa del proyecto está disponible en:
+
+- **Local:** http://localhost:4000/docs
+- **Archivos:** `apps/docs/content/docs/`
+
+### Documentación Disponible
+
+- [Requisitos del Challenge](/docs/requirements)
+- [Especificación de Implementación](/docs/implementation-spec)
+- [Plan de Implementación](/docs/implementation-plan)
+
+## 🛠️ Scripts Disponibles
+
+### Desde la raíz del proyecto
+
+```bash
+# Desarrollo
+pnpm dev              # Inicia todos los proyectos
+
+# Build
+pnpm build            # Construye todos los proyectos
+
+# Lint
+pnpm lint             # Ejecuta lint en todos los proyectos
+
+# Tests
+pnpm test             # Ejecuta tests en todos los proyectos
+```
+
+### Scripts por aplicación
+
+```bash
+# Web (Angular)
+pnpm --filter web start
+pnpm --filter web build
+pnpm --filter web test
+
+# Server (Express)
+pnpm --filter server dev
+pnpm --filter server build
+pnpm --filter server deploy:functions
+
+# Docs (Fumadocs)
+pnpm --filter docs dev
+pnpm --filter docs build
+```
+
+## 🏛️ Arquitectura
+
+### Frontend (Angular)
+
+- **Arquitectura:** Feature-based structure
+- **Estado:** RxJS Observables
+- **Routing:** Lazy loading con guards
+- **UI:** Angular Material + Tailwind CSS
+
+### Backend (Express)
+
+- **Arquitectura:** Hexagonal (Ports & Adapters)
+- **Capas:**
+  - Domain (Entities, Repositories interfaces)
+  - Application (Use Cases, DTOs)
+  - Infrastructure (Firestore implementations)
+  - Presentation (Controllers, Routes, Middleware)
+
+## 🔧 Configuración
+
+### Variables de Entorno
+
+Crea un archivo `.env` en `apps/server/`:
+
+```env
+PORT=3000
+NODE_ENV=development
+```
+
+### Firebase
+
+1. Instala Firebase CLI: `npm install -g firebase-tools`
+2. Login: `firebase login`
+3. Configura tu proyecto en `apps/server/.firebaserc`
+4. Inicializa Firestore en Firebase Console
+
+## 🧪 Testing
+
+```bash
+# Tests del frontend
+pnpm --filter web test
+
+# Tests del backend
+pnpm --filter server test
+```
+
+## 📦 Gestión de Paquetes
+
+Este proyecto usa **pnpm** como gestor de paquetes. Todos los comandos deben ejecutarse con pnpm.
+
+```bash
+# Agregar dependencia a una app específica
+pnpm --filter web add <package>
+
+# Agregar dependencia de desarrollo
+pnpm --filter web add -D <package>
+
+# Agregar dependencia a workspace
+pnpm add -w <package>
+```
+
+## 🚢 Deploy
+
+### Frontend (Firebase Hosting)
+
+```bash
+cd apps/web
+pnpm build
+firebase deploy --only hosting
+```
+
+### Backend (Cloud Functions)
+
+```bash
+cd apps/server
+pnpm deploy:functions
+```
+
+## 📖 Tecnologías Principales
+
+- **Frontend:** Angular 21, Angular Material, Tailwind CSS
+- **Backend:** Express 5, TypeScript, Firebase Cloud Functions
+- **Base de Datos:** Firebase Firestore
+- **Monorepo:** Turborepo
+- **Package Manager:** pnpm
+- **Documentación:** Fumadocs (Next.js)
+
+## 🤝 Contribución
+
+Este es un proyecto de challenge técnico. Para más información sobre la arquitectura y decisiones de diseño, consulta la [documentación](/docs).
+
+## 📝 Licencia
+
+Este proyecto es parte de un challenge técnico.
+
+## 🔗 Enlaces Útiles
+
+- [Documentación del Proyecto](/docs)
+- [Angular Documentation](https://angular.dev)
+- [Firebase Documentation](https://firebase.google.com/docs)
+- [Turborepo Documentation](https://turborepo.org/docs)

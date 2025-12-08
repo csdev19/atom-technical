@@ -1,0 +1,149 @@
+---
+title: Requisitos del Challenge
+description: Requisitos funcionales, técnicos y criterios de evaluación del challenge técnico
+---
+
+# Challenge Técnico - Aplicación de Lista de Tareas
+
+## Descripción General
+
+Desarrollar una aplicación de lista de tareas utilizando Angular con su respectivo backend. La aplicación debe permitir al usuario agregar, editar y eliminar tareas, así como marcarlas como completadas. Debe utilizar las mejores prácticas de Angular y seguir los principios de arquitectura de componentes.
+
+## Requisitos Funcionales
+
+### 1. Estructura de Páginas
+
+- **Página 1: Inicio de Sesión**
+  - Formulario con campo de correo electrónico
+  - Si el usuario existe: navegar a página principal
+  - Si el usuario no existe: mostrar diálogo de confirmación para crear usuario
+  - Si se crea el usuario: navegar directamente a página principal
+
+- **Página 2: Página Principal (Lista de Tareas)**
+  - Mostrar todas las tareas pendientes del usuario
+  - Ordenadas por fecha de creación
+  - Formulario para agregar nuevas tareas
+  - Botón para volver al inicio de sesión
+
+### 2. Funcionalidades de Tareas
+
+- Cada tarea debe mostrar:
+  - Título
+  - Descripción
+  - Fecha de creación
+  - Estado de completado
+
+- Acciones disponibles:
+  - Marcar como completada/pendiente (checkbox)
+  - Editar tarea
+  - Eliminar tarea
+
+### 3. Diseño Responsive
+
+- La aplicación debe adaptarse a diferentes dispositivos
+- Diseño responsive y mobile-first
+
+## Requisitos de Backend
+
+### Stack Tecnológico
+
+- **Express** y **TypeScript**
+- **Cloud Functions** (Firebase)
+- **Firestore** para persistencia de datos
+
+### Endpoints del API
+
+1. `GET /tasks` - Obtener la lista de todas las tareas del usuario
+2. `POST /tasks` - Agregar una nueva tarea
+3. `PUT /tasks/:id` - Actualizar los datos de una tarea existente
+4. `DELETE /tasks/:id` - Eliminar una tarea existente
+5. `GET /users/:email` - Buscar si el usuario ha sido creado
+6. `POST /users` - Agregar un nuevo usuario
+
+## Criterios de Evaluación
+
+### Arquitectura y Organización
+
+- Organización del proyecto (carpetas, modularidad, separación de capas)
+- Uso de arquitectura limpia o hexagonal
+- Separación de responsabilidades
+
+### Patrones de Diseño
+
+- Aplicación de principios SOLID
+- **Frontend:**
+  - Observables (RxJS)
+  - Servicios bien estructurados
+  - Componentes bien organizados
+- **Backend:**
+  - DDD (Domain-Driven Design)
+  - Repositorios
+  - Factories
+  - Singletons
+
+### Manejo de Datos
+
+- Uso eficiente de servicios HTTP
+- Validaciones y transformación de datos
+- Seguridad en comunicación con el API (tokens, autenticación)
+
+### Binding y Directivas
+
+- Uso correcto de directivas estructurales y personalizadas
+- Enlace de datos optimizado (one-way, two-way binding, async pipes)
+- Manejo eficiente del DOM (trackBy en ngFor)
+
+### Buenas Prácticas de Código
+
+- Aplicación de DRY, KISS y YAGNI
+- Uso correcto de TypeScript (tipado, interfaces, generics)
+- Pruebas unitarias e integración en frontend y backend
+- Código documentado y README útil
+
+### Seguridad
+
+- Configuración de CORS y validaciones en backend
+- Gestión segura de secretos y tokens
+
+### Enrutamiento
+
+- Organización del RouterModule
+- Uso de guards
+- Lazy loading
+
+### Estilo y Diseño
+
+- Diseño responsivo con Angular Material, Bootstrap, etc.
+- Consistencia en estilos (SCSS, variables globales)
+- Accesibilidad (etiquetas ARIA, navegación por teclado)
+
+### Entrega y Despliegue
+
+- Scripts de build optimizados (tree shaking, minificación)
+- Uso de CI/CD para integración y despliegue
+- Documentación clara del proceso de configuración
+
+## Notas Importantes
+
+- Se evaluará únicamente lo entregado
+- Si no estás familiarizado con algún aspecto, es preferible no implementarlo en lugar de hacerlo incorrectamente
+- La calidad del código y el cumplimiento de buenas prácticas serán priorizados sobre la cantidad de funcionalidades
+- No es necesario implementar todo para demostrar habilidades
+- Se valora el enfoque del problema, la calidad del código y las decisiones técnicas
+- Se pueden incluir funcionalidades extra valiosas (filtros, categorías, mejor UX)
+
+## Stack Tecnológico Proporcionado
+
+- **Frontend:** Angular 17
+- **Backend:** Implementar según necesidades
+
+## Entregables
+
+1. Repositorio Git con acceso público
+2. Aplicación publicada en Firebase Hosting (o alternativa como StackBlitz)
+3. README con:
+   - Decisiones de diseño
+   - Tecnologías utilizadas
+   - Comentarios relevantes
+   - Instrucciones de configuración y despliegue
+

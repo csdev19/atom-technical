@@ -1,0 +1,48 @@
+# Cursor Rules for atom-technical
+
+## Documentation Rules
+
+### Documentation Location
+- **ALL documentation files MUST be created in `apps/docs/content/docs/`**
+- Documentation files should use `.mdx` format (not `.md`)
+- Never create documentation files in the root directory or other locations
+- All markdown documentation should be part of the Fumadocs site
+
+### Documentation Structure
+- Use frontmatter with `title` and `description` fields
+- Follow the existing structure in `apps/docs/content/docs/`
+- Use MDX components like `<Cards>` and `<Card>` for navigation
+- Link between documentation pages using relative paths
+
+### When Creating Documentation
+- If asked to create documentation, README, or specs:
+  1. Create it as `.mdx` in `apps/docs/content/docs/`
+  2. Add proper frontmatter
+  3. Update `index.mdx` if it's a new main section
+  4. Never create `.md` files in root or other locations
+
+### Examples
+- ✅ `apps/docs/content/docs/requirements.mdx`
+- ✅ `apps/docs/content/docs/architecture.mdx`
+- ❌ `REQUIREMENTS.md` (root)
+- ❌ `docs/README.md` (wrong location)
+- ❌ `apps/web/README.md` (should be in docs folder)
+
+## Project Structure
+
+This is a monorepo with:
+- `apps/web/` - Angular frontend application
+- `apps/server/` - Express backend with Cloud Functions
+- `apps/docs/` - Fumadocs documentation site
+- `packages/` - Shared packages
+
+## General Rules
+
+- Always use pnpm (not npm) for package management
+- Follow TypeScript strict mode
+- Use Angular 21 best practices
+- Follow SOLID principles
+- Write clean, maintainable code
+- Add proper TypeScript types
+- Use meaningful variable and function names
+

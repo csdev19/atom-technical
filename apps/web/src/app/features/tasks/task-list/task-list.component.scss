@@ -1,0 +1,49 @@
+.task-list-container {
+  min-height: 100vh;
+  background-color: #f9fafb; /* gray-50 */
+}
+
+.toolbar {
+  margin-bottom: 24px; /* mb-6 */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.content-container {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+  max-width: 48rem; /* max-w-3xl */
+}
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  padding: 32px;
+}
+
+.error-container {
+  padding: 16px;
+  background-color: #fee2e2; /* bg-red-100 */
+  color: #b91c1c; /* text-red-700 */
+  border-radius: 0.25rem;
+  margin-bottom: 16px;
+}
+
+.tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px;
+  color: #6b7280; /* text-gray-500 */
+}
+

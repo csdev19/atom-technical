@@ -1,0 +1,33 @@
+<mat-card class="task-card" [class.completed]="task().completed">
+  <div class="card-content">
+    <mat-checkbox 
+      [checked]="task().completed" 
+      (change)="onToggle()"
+      color="primary"
+      class="checkbox">
+    </mat-checkbox>
+    
+    <div class="task-details">
+      <div class="header">
+        <h3 class="title" [class.completed]="task().completed">
+          {{ task().title }}
+        </h3>
+        <span class="date">
+          {{ task().createdAt | date:'mediumDate' }}
+        </span>
+      </div>
+      
+      <p class="description">{{ task().description }}</p>
+      
+      <div class="actions">
+        <button mat-icon-button color="primary" (click)="onEdit()" aria-label="Edit task">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="onDelete()" aria-label="Delete task">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</mat-card>
+

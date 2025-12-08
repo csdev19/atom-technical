@@ -1,5 +1,5 @@
-import { User } from '../../domain/entities/user.entity';
-import { UserRepository } from '../../domain/repositories/user.repository';
+import { User } from '@atom-technical/domain/entities';
+import { UserRepository } from '@atom-technical/domain/repositories';
 import { db } from '../firestore';
 import { Timestamp } from 'firebase-admin/firestore';
 

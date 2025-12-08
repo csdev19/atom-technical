@@ -1,5 +1,5 @@
-import { Task } from '../../domain/entities/task.entity';
-import { TaskRepository } from '../../domain/repositories/task.repository';
+import { Task } from '@atom-technical/domain/entities';
+import { TaskRepository } from '@atom-technical/domain/repositories';
 import { db } from '../firestore';
 import { Timestamp } from 'firebase-admin/firestore';
 

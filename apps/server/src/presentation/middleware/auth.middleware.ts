@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../../application/services/auth.service';
+import { FirebaseAuthProvider } from '../../infrastructure/auth/firebase-auth.provider';
 
-const authService = new AuthService();
+const authService = new AuthService(new FirebaseAuthProvider());
 
 /**
  * Authentication middleware

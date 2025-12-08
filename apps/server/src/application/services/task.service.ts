@@ -1,5 +1,5 @@
 import { taskRepository } from '../../infrastructure/db';
-import { Task } from '../../domain/entities/task.entity';
+import { Task } from '@atom-technical/domain/entities';
 
 export class TaskService {
   async getTasksByUserId(userId: string): Promise<Task[]> {

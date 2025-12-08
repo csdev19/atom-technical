@@ -20,7 +20,8 @@
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "firebase-admin": "^13.0.2",
-    "firebase-functions": "^6.1.0"
+    "firebase-functions": "^6.1.0",
+    "@atom-technical/domain": "workspace:*"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",

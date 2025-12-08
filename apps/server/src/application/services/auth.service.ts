@@ -1,30 +1,20 @@
-import { getAuth } from 'firebase-admin/auth';
-import { UserRecord } from 'firebase-admin/auth';
+import { AuthProvider, AuthUser, AuthUserRecord } from '@atom-technical/domain/auth';
 
-export interface AuthUser {
-  uid: string;
-  email: string;
-  emailVerified: boolean;
-  createdAt: Date;
-}
+const toAuthUser = (record: AuthUserRecord, fallbackEmail: string): AuthUser => ({
+  uid: record.uid,
+  email: record.email || fallbackEmail,
+  emailVerified: record.emailVerified,
+  createdAt: new Date(record.metadata.creationTime ?? Date.now())
+});
 
 export class AuthService {
-  private auth = getAuth();
+  constructor(private provider: AuthProvider) {}
 
   async createUser(email: string, password: string): Promise<AuthUser> {
     try {
-      const userRecord = await this.auth.createUser({
-        email: email,
-        password: password, // Firebase Admin SDK handles password hashing
-        emailVerified: false
-      });
+      const userRecord = await this.provider.createUser(email, password);
 
-      return {
-        uid: userRecord.uid,
-        email: userRecord.email || email,
-        emailVerified: userRecord.emailVerified,
-        createdAt: new Date(userRecord.metadata.creationTime)
-      };
+      return toAuthUser(userRecord, email);
     } catch (error: any) {
       if (error.code === 'auth/email-already-exists') {
         throw new Error('User already exists');
@@ -38,13 +28,8 @@ export class AuthService {
 
   async getUserByEmail(email: string): Promise<AuthUser | null> {
     try {
-      const userRecord = await this.auth.getUserByEmail(email);
-      return {
-        uid: userRecord.uid,
-        email: userRecord.email || email,
-        emailVerified: userRecord.emailVerified,
-        createdAt: new Date(userRecord.metadata.creationTime)
-      };
+      const userRecord = await this.provider.getUserByEmail(email);
+      return toAuthUser(userRecord, email);
     } catch (error: any) {
       if (error.code === 'auth/user-not-found') {
         return null;
@@ -55,13 +40,8 @@ export class AuthService {
 
   async getUserById(uid: string): Promise<AuthUser | null> {
     try {
-      const userRecord = await this.auth.getUser(uid);
-      return {
-        uid: userRecord.uid,
-        email: userRecord.email || '',
-        emailVerified: userRecord.emailVerified,
-        createdAt: new Date(userRecord.metadata.creationTime)
-      };
+      const userRecord = await this.provider.getUser(uid);
+      return toAuthUser(userRecord, '');
     } catch (error: any) {
       if (error.code === 'auth/user-not-found') {
         return null;
@@ -71,27 +51,22 @@ export class AuthService {
   }
 
   async createCustomToken(uid: string): Promise<string> {
-    return await this.auth.createCustomToken(uid);
+    return this.provider.createCustomToken(uid);
   }
 
   async verifyIdToken(idToken: string): Promise<AuthUser> {
     try {
-      const decodedToken = await this.auth.verifyIdToken(idToken);
-      const userRecord = await this.auth.getUser(decodedToken.uid);
-      
-      return {
-        uid: userRecord.uid,
-        email: userRecord.email || '',
-        emailVerified: userRecord.emailVerified,
-        createdAt: new Date(userRecord.metadata.creationTime)
-      };
+      const decodedToken = await this.provider.verifyIdToken(idToken);
+      const userRecord = await this.provider.getUser(decodedToken.uid);
+
+      return toAuthUser(userRecord, '');
     } catch (error: any) {
       throw new Error('Invalid or expired token');
     }
   }
 
   async deleteUser(uid: string): Promise<void> {
-    await this.auth.deleteUser(uid);
+    await this.provider.deleteUser(uid);
   }
 }
 

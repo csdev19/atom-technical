@@ -1,9 +1,10 @@
 import { AuthService } from './auth.service';
 import { userRepository } from '../../infrastructure/db';
-import { User } from '../../domain/entities/user.entity';
+import { User } from '@atom-technical/domain/entities';
+import { FirebaseAuthProvider } from '../../infrastructure/auth/firebase-auth.provider';
 
 export class UserService {
-  private authService = new AuthService();
+  private authService = new AuthService(new FirebaseAuthProvider());
 
   async createUser(email: string, password: string): Promise<User> {
     // Create user in Firebase Auth with password

@@ -1,4 +1,4 @@
-import { AuthProvider, AuthUser, AuthUserRecord } from '@atom-technical/domain/auth';
+import { AuthProvider, AuthUser, AuthUserRecord } from '../../domain/auth/index.js';
 
 const toAuthUser = (record: AuthUserRecord, fallbackEmail: string): AuthUser => ({
   uid: record.uid,

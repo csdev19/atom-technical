@@ -9,12 +9,12 @@ V3 introduces a clear separation of concerns across the **domain**, **applicatio
 
 ## Principles we follow going forward
 
-- **Domain-first contracts** – `@atom-technical/domain/auth` now owns the `AuthProvider` contract (`createUser`, `getUser`, `verifyIdToken`, etc.) along with the `AuthUser` and `AuthUserRecord` shapes. Domain layers (repositories, entities, auth contracts) live inside the shared domain package so any workspace project can reuse them consistently.
+- **Domain-first contracts** – `apps/server/src/domain/auth` now owns the `AuthProvider` contract (`createUser`, `getUser`, `verifyIdToken`, etc.) along with the `AuthUser` and `AuthUserRecord` shapes. Domain layers (repositories, entities, auth contracts) live inside the server's domain directory for better Firebase Functions compatibility.
 - **Application-level orchestration** – `AuthService` resides in the application layer and only depends on the domain `AuthProvider`. It exposes a composable API for creating users, issuing tokens, and verifying sessions, while keeping Firebase-specific code out of the contract. A helper `toAuthUser` ensures we transform the provider’s records into the application’s DTOs safely.
 - **Infrastructure-specific implementation** – `apps/server/src/infrastructure/auth/firebase-auth.provider.ts` implements `AuthProvider` by wrapping `firebase-admin`. The backend entry points (`UserService`, route handlers, etc.) instantiate `AuthService` with `new FirebaseAuthProvider()` so we still have a concrete implementation, but any future test or provider (e.g. another auth system) can be injected without touching the core logic.
-- **Domain-package exports** – The domain package now exports `entities`, `repositories`, `auth`, `types`, and `value-objects`, and the server imports everything through `@atom-technical/domain/*`. This keeps application code free of local domain copies and improves reusability across packages.
+- **Domain structure** – The domain code is organized in `apps/server/src/domain/` with `entities`, `repositories`, `auth`, `types`, and `value-objects` subdirectories. The server imports everything through relative paths from the domain directory. This keeps the server self-contained and avoids workspace dependency issues with Firebase Functions.
 - **Testability + DI readiness** – Because `AuthService` requires an `AuthProvider`, nothing instantiates Firebase directly, making it easier to inject mocks in unit tests, to compose multiple providers, or to expose HTTP routes that can swap implementations through environment-based wiring.
-- **Repository-minded domain** – Task and user repositories moved into the domain package, and the server’s Firestore implementations now import them from `@atom-technical/domain/repositories`. The application services continue to rely on `taskRepository`/`userRepository` from `infrastructure/db`, keeping the dependency graph pointing inward (infrastructure → application → domain).
+- **Repository-minded domain** – Task and user repositories are defined in the domain directory, and the server's Firestore implementations import them from `../../domain/repositories`. The application services continue to rely on `taskRepository`/`userRepository` from `infrastructure/db`, keeping the dependency graph pointing inward (infrastructure → application → domain).
 
 ## Impact on auth workflow
 
@@ -22,5 +22,7 @@ V3 introduces a clear separation of concerns across the **domain**, **applicatio
 2. Firebase tokens are still created/verified in the middleware, but the middleware uses the `AuthService` abstraction. If a different provider is required later (mock, OAuth server, etc.), only the infrastructure layer changes.
 3. The frontend still exchanges credentials for Firebase ID tokens, but the backend now verifies tokens via `AuthService` instead of hitting `firebase-admin` directly in every route handler.
 
-This pattern keeps the backend aligned with the hexagonal/clean architecture goals that guide V3: domain contracts live in the domain package, the application orchestrates behavior via those contracts, and infrastructure implements them without leaking details back into the core logic.
+This pattern keeps the backend aligned with the hexagonal/clean architecture goals that guide V3: domain contracts live in the domain directory within the server, the application orchestrates behavior via those contracts, and infrastructure implements them without leaking details back into the core logic.
+
+**Note**: The domain code was initially in a separate `@atom-technical/domain` package but was migrated into `apps/server/src/domain/` to avoid Firebase Functions workspace dependency issues, as Firebase Functions uses npm which doesn't support pnpm's `workspace:*` protocol.
 

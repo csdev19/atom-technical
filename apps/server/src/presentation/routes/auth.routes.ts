@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
-import { AuthService } from '../../application/services/auth.service';
-import { UserService } from '../../application/services/user.service';
-import { FirebaseAuthProvider } from '../../infrastructure/auth/firebase-auth.provider';
+import { AuthService } from '../../application/services/auth.service.js';
+import { UserService } from '../../application/services/user.service.js';
+import { FirebaseAuthProvider } from '../../infrastructure/auth/firebase-auth.provider.js';
 
 const router: Router = Router();
 const authService = new AuthService(new FirebaseAuthProvider());

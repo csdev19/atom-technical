@@ -1,6 +1,6 @@
 import { getAuth } from 'firebase-admin/auth';
 import type { DecodedIdToken, UserRecord } from 'firebase-admin/auth';
-import { AuthProvider } from '@atom-technical/domain/auth';
+import { AuthProvider } from '../../domain/auth/index.js';
 
 export class FirebaseAuthProvider implements AuthProvider {
   private auth = getAuth();

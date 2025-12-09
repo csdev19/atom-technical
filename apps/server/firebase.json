@@ -8,13 +8,16 @@
         ".git",
         "firebase-debug.log",
         "firebase-debug.*.log",
+        "src",
         "dist",
-        "src"
+        "*.md",
+        ".env",
+        ".env.*"
       ],
       "predeploy": [
         "npm --prefix \"$RESOURCE_DIR\" run build:functions"
-      ]
+      ],
+      "runtime": "nodejs20"
     }
   ]
 }
-

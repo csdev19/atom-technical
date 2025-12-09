@@ -1,6 +1,6 @@
-import { User } from '@atom-technical/domain/entities';
-import { UserRepository } from '@atom-technical/domain/repositories';
-import { db } from '../firestore';
+import { User } from '../../domain/entities/index.js';
+import { UserRepository } from '../../domain/repositories/index.js';
+import { db } from '../firestore.js';
 import { Timestamp } from 'firebase-admin/firestore';
 
 const COLLECTION_NAME = 'users';

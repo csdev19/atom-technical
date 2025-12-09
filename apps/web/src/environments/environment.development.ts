@@ -10,5 +10,7 @@ export const environment = {
     messagingSenderId: "917424521732",
     appId: "web:11853aaaeaef28df3beb51"
   },
-  apiUrl: 'http://localhost:3000/api'
+  // apiBaseUrl: 'http://localhost:3000'
+  apiBaseUrl: 'https://api-x6mgpnv4rq-uc.a.run.app'
+
 };

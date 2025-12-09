@@ -4,3 +4,6 @@
 // export * from './user-id';
 // export * from './email';
 
+// Empty export to make this a valid module
+export {};
+

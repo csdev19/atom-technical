@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { TaskService } from '../../application/services/task.service';
-import { authenticate } from '../middleware/auth.middleware';
+import { TaskService } from '../../application/services/task.service.js';
+import { authenticate } from '../middleware/auth.middleware.js';
 
 const router: Router = Router();
 const taskService = new TaskService();

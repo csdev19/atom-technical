@@ -1,7 +1,7 @@
-import { AuthService } from './auth.service';
-import { userRepository } from '../../infrastructure/db';
-import { User } from '@atom-technical/domain/entities';
-import { FirebaseAuthProvider } from '../../infrastructure/auth/firebase-auth.provider';
+import { AuthService } from './auth.service.js';
+import { userRepository } from '../../infrastructure/db.js';
+import { User } from '../../domain/entities/index.js';
+import { FirebaseAuthProvider } from '../../infrastructure/auth/firebase-auth.provider.js';
 
 export class UserService {
   private authService = new AuthService(new FirebaseAuthProvider());

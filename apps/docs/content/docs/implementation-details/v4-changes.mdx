@@ -1,15 +1,15 @@
 ---
-title: Implementation V3 - Password Authentication
-description: Complete overview of V3 changes implementing password-based authentication
+title: Implementation V4 - Password Authentication
+description: Complete overview of V4 changes implementing password-based authentication
 ---
 
-# Implementation V3 - Password Authentication
+# Implementation V4 - Password Authentication
 
-This document outlines all changes implemented during the V3 phase, which adds password-based authentication to replace the previous passwordless system.
+This document outlines all changes implemented during the V4 phase, which adds password-based authentication to replace the previous passwordless system.
 
 ## Overview
 
-V3 represents a critical security enhancement that includes:
+V4 represents a critical security enhancement that includes:
 - **Frontend**: Added password fields to login and signup forms with validation
 - **Backend**: Updated authentication services to handle password creation and verification
 - **Security**: Replaced passwordless authentication with secure password-based authentication
@@ -21,9 +21,9 @@ V3 represents a critical security enhancement that includes:
 
 ### Problem Solved
 
-**Before V3**: Users could register and login with just an email address, allowing anyone with knowledge of an email to access the system.
+**Before V4**: Users could register and login with just an email address, allowing anyone with knowledge of an email to access the system.
 
-**After V3**: Users must provide a password during both registration and login, preventing unauthorized access with just an email address.
+**After V4**: Users must provide a password during both registration and login, preventing unauthorized access with just an email address.
 
 ### Key Security Features
 
@@ -232,7 +232,7 @@ async createUser(email: string, password: string): Promise<AuthUser> {
 7. Frontend uses ID token for API requests
 ```
 
-### V3 Flow (Password-Based)
+### V4 Flow (Password-Based)
 
 ```
 1. User enters email + password
@@ -348,7 +348,7 @@ apps/server/src/
 
 ## Status
 
-✅ **V3 is stable and production-ready**:
+✅ **V4 is stable and production-ready**:
 - ✅ Password authentication fully implemented
 - ✅ Frontend and backend synchronized
 - ✅ Error handling comprehensive
@@ -357,7 +357,7 @@ apps/server/src/
 
 ---
 
-## Migration Guide from V2 to V3
+## Migration Guide from V2 to V4
 
 ### For Frontend Developers
 

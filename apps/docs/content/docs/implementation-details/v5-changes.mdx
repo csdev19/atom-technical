@@ -1,0 +1,397 @@
+---
+title: "V5 Changes - Firebase Cloud Functions & Hosting Deployment"
+description: "Complete migration to Firebase Cloud Functions for backend and Firebase Hosting for frontend deployment"
+tags: ["v5", "firebase", "deployment", "cloud-functions", "hosting"]
+date: "2025-12-09"
+---
+
+# V5 Changes - Firebase Cloud Functions & Hosting Deployment
+
+This version represents a major architectural shift, migrating the entire application stack to Firebase's managed services. The backend is now deployed as Firebase Cloud Functions, and the frontend is deployed to Firebase Hosting.
+
+## Overview
+
+**V5** focuses on:
+- ✅ Complete migration to Firebase Cloud Functions (2nd Gen) for backend API
+- ✅ Firebase Hosting deployment for Angular frontend
+- ✅ Simplified CORS configuration for cross-origin requests
+- ✅ Domain layer refactoring and consolidation
+- ✅ Enhanced error handling and request timeouts
+- ✅ Production-ready deployment configuration
+
+## Major Changes
+
+### 1. Backend Migration to Firebase Cloud Functions
+
+#### Before (V4)
+- Express server running on a traditional hosting platform
+- Manual server management and scaling
+- Separate deployment process
+
+#### After (V5)
+- Express app wrapped in Firebase Cloud Functions (2nd Gen)
+- Automatic scaling and serverless execution
+- Integrated Firebase deployment
+
+**Key Files Changed:**
+- `apps/server/src/index.ts` - Now exports Firebase Function
+- `apps/server/firebase.json` - Firebase Functions configuration
+- `apps/server/scripts/deploy.sh` - Deployment automation script
+
+**Configuration:**
+```typescript
+export const api = onRequest({
+  memory: '256MiB',
+  timeoutSeconds: 60,
+  maxInstances: 5,
+  cors: true,
+  invoker: 'public', // Allow unauthenticated invocations
+}, app);
+```
+
+**Deployment URL:**
+- Production: `https://api-x6mgpnv4rq-uc.a.run.app`
+- Health Check: `https://api-x6mgpnv4rq-uc.a.run.app/health`
+
+### 2. Frontend Deployment to Firebase Hosting
+
+#### Setup
+- **Firebase Hosting Configuration**: `apps/web/firebase.json`
+- **Project Configuration**: `apps/web/.firebaserc`
+- **Build Output**: `dist/web/browser` (Angular production build)
+
+**Features:**
+- SPA routing support (all routes redirect to `index.html`)
+- Optimized caching headers for static assets
+- Automatic HTTPS and CDN distribution
+
+**Deployment URLs:**
+- Primary: `https://atom-technical-assessment.web.app`
+- Alternative: `https://atom-technical-assessment.firebaseapp.com`
+
+**Deployment Command:**
+```bash
+cd apps/web
+npm run build:production
+firebase deploy --only hosting
+```
+
+### 3. CORS Configuration Overhaul
+
+#### Previous Approach
+- Used `cors` npm package with callback-based origin validation
+- Could cause request stalling issues
+- Complex origin checking logic
+
+#### New Approach
+- Manual CORS headers with immediate OPTIONS handling
+- Simplified origin validation
+- Prevents request stalling
+
+**Allowed Origins:**
+```typescript
+const allowedOrigins = [
+  'https://atom-technical-assessment.web.app',
+  'https://atom-technical-assessment.firebaseapp.com',
+  'http://localhost:4200', // Angular dev server
+  'http://localhost:3000', // Local development
+];
+```
+
+**Key Improvements:**
+- Immediate OPTIONS preflight response (prevents stalling)
+- Development mode allows all origins for easier testing
+- Production mode enforces strict origin validation
+- Credentials support for authenticated requests
+
+### 4. Environment Configuration Refactoring
+
+#### Unified API Base URL
+- **Before**: Separate `apiUrl` and `apiBaseUrl` in environment files
+- **After**: Single `apiBaseUrl` that derives `apiUrl` automatically
+
+**Environment Files:**
+```typescript
+// environment.ts (Production)
+export const environment = {
+  production: true,
+  apiBaseUrl: 'https://api-x6mgpnv4rq-uc.a.run.app'
+};
+
+// environment.development.ts
+export const environment = {
+  production: false,
+  apiBaseUrl: 'http://localhost:3000'
+};
+```
+
+**HttpService Implementation:**
+```typescript
+private apiBaseUrl = environment.apiBaseUrl;
+private apiUrl = `${this.apiBaseUrl}/api`; // Auto-derived
+```
+
+### 5. Request Timeout Implementation
+
+Added timeout handling to prevent hanging requests:
+
+- **Regular API Requests**: 30-second timeout
+- **Health Checks**: 10-second timeout
+- **Timeout Error Handling**: Clear error messages for debugging
+
+**Implementation:**
+```typescript
+import { timeout } from 'rxjs';
+
+get<T>(url: string): Observable<T> {
+  return this.http.get<T>(`${this.apiUrl}/${url}`).pipe(
+    timeout(30000), // 30 seconds
+    catchError(this.handleError)
+  );
+}
+```
+
+### 6. Health Check Endpoint Enhancement
+
+**Enhanced Response:**
+```json
+{
+  "status": "ok",
+  "timestamp": "2025-12-09T22:00:00.000Z",
+  "environment": "production",
+  "functionTarget": "api"
+}
+```
+
+**Frontend Integration:**
+- Health check runs on login page load
+- Visual status indicator (checking/connected/disconnected)
+- Automatic refresh capability
+- Detailed error messages
+
+### 7. Domain Layer Refactoring
+
+#### Structure Consolidation
+- **Before**: Domain code in `packages/domain/`
+- **After**: Domain code moved to `apps/server/src/domain/`
+
+**Moved Files:**
+- `packages/domain/src/entities/` → `apps/server/src/domain/entities/`
+- `packages/domain/src/repositories/` → `apps/server/src/domain/repositories/`
+- `packages/domain/src/auth/` → `apps/server/src/domain/auth/`
+- `packages/domain/src/value-objects/` → `apps/server/src/domain/value-objects/`
+
+**Benefits:**
+- Simplified monorepo structure
+- Reduced package dependencies
+- Better code organization
+- Easier maintenance
+
+### 8. HTTP Interceptor Updates
+
+**Health Check Bypass:**
+- Health check endpoint now bypasses authentication
+- Prevents unnecessary token retrieval
+
+**Implementation:**
+```typescript
+const isPublicEndpoint = 
+  req.url.includes('/auth/login') || 
+  req.url.includes('/auth/signup') ||
+  req.url.includes('/health');
+```
+
+### 9. Build Configuration Updates
+
+#### Angular Configuration
+- Added `fileReplacements` for environment switching
+- Development mode uses `environment.development.ts`
+- Production mode uses `environment.ts`
+
+#### Package Scripts
+```json
+{
+  "scripts": {
+    "dev": "ng serve --configuration=development",
+    "build:production": "ng build --configuration=production",
+    "build:development": "ng build --configuration=development",
+    "deploy": "npm run build:production && firebase deploy --only hosting"
+  }
+}
+```
+
+## Deployment Workflow
+
+### Backend Deployment
+
+1. **Build Functions:**
+   ```bash
+   cd apps/server
+   pnpm build:functions
+   ```
+
+2. **Deploy to Firebase:**
+   ```bash
+   firebase deploy --only functions
+   ```
+
+3. **Verify Deployment:**
+   ```bash
+   curl https://api-x6mgpnv4rq-uc.a.run.app/health
+   ```
+
+### Frontend Deployment
+
+1. **Build Production Bundle:**
+   ```bash
+   cd apps/web
+   npm run build:production
+   ```
+
+2. **Deploy to Firebase Hosting:**
+   ```bash
+   firebase deploy --only hosting
+   ```
+
+3. **Verify Deployment:**
+   - Visit: `https://atom-technical-assessment.web.app`
+   - Check health check status on login page
+
+## Breaking Changes
+
+### ⚠️ Environment Variables
+- `apiUrl` removed from environment files
+- Use `apiBaseUrl` instead (automatically derives `apiUrl`)
+
+### ⚠️ Import Paths
+- Domain imports changed from `@atom-technical/domain` to relative paths
+- All domain code now in `apps/server/src/domain/`
+
+### ⚠️ Deployment URLs
+- Backend URL changed to Firebase Cloud Run URL
+- Frontend URL changed to Firebase Hosting URL
+
+## Migration Guide
+
+### For Developers
+
+1. **Update Environment Files:**
+   - Remove `apiUrl` references
+   - Use only `apiBaseUrl`
+
+2. **Update Imports:**
+   ```typescript
+   // Before
+   import { Task } from '@atom-technical/domain/types';
+   
+   // After
+   import { Task } from '../domain/types';
+   ```
+
+3. **Local Development:**
+   ```bash
+   # Backend
+   cd apps/server
+   pnpm dev
+   
+   # Frontend
+   cd apps/web
+   pnpm dev
+   ```
+
+### For Deployment
+
+1. **First Time Setup:**
+   ```bash
+   # Install Firebase CLI
+   npm install -g firebase-tools
+   
+   # Login
+   firebase login
+   
+   # Select project
+   firebase use atom-technical-assessment
+   ```
+
+2. **Deploy Backend:**
+   ```bash
+   cd apps/server
+   ./scripts/deploy.sh
+   ```
+
+3. **Deploy Frontend:**
+   ```bash
+   cd apps/web
+   npm run deploy
+   ```
+
+## Performance Improvements
+
+- **Automatic Scaling**: Firebase Functions scale automatically based on demand
+- **CDN Distribution**: Firebase Hosting uses Google's CDN for fast global delivery
+- **Request Timeouts**: Prevents hanging requests, improves UX
+- **Optimized Caching**: Static assets cached for 1 year
+
+## Security Enhancements
+
+- **Public Invoker**: Health check endpoint accessible without authentication
+- **CORS Restrictions**: Production mode enforces strict origin validation
+- **Environment Separation**: Clear separation between development and production configs
+
+## Monitoring & Debugging
+
+### Firebase Console
+- **Functions**: https://console.firebase.google.com/project/atom-technical-assessment/functions
+- **Hosting**: https://console.firebase.google.com/project/atom-technical-assessment/hosting
+
+### Logs
+```bash
+# View function logs
+firebase functions:log
+
+# View specific function logs
+firebase functions:log --only api
+```
+
+### Health Check
+- Endpoint: `/health`
+- Returns environment info for debugging
+- Frontend displays connection status
+
+## Cost Considerations
+
+### Firebase Functions
+- **Free Tier**: 2M invocations/month, 400K GB-seconds/month
+- **Pricing**: $0.40 per million invocations
+- **Current Config**: 256MiB memory, 60s timeout, 5 max instances
+
+### Firebase Hosting
+- **Free Tier**: 10GB storage, 360MB/day transfer
+- **Pricing**: $0.026/GB storage, $0.15/GB transfer
+
+## Next Steps
+
+- [ ] Set up custom domain for production
+- [ ] Configure monitoring alerts
+- [ ] Set up CI/CD pipeline
+- [ ] Implement rate limiting if needed
+- [ ] Add error tracking (Sentry integration)
+- [ ] Performance monitoring and optimization
+
+## Related Documentation
+
+- [Backend Architecture (V3)](/docs/implementation-details/v3-backend-architecture)
+- [Deployment Guide](/apps/server/DEPLOYMENT.md)
+- [Firebase Setup](/docs/setup/firebase-environment)
+
+## Summary
+
+V5 represents a complete migration to Firebase's managed services, providing:
+- ✅ Serverless backend with automatic scaling
+- ✅ Global CDN distribution for frontend
+- ✅ Simplified deployment process
+- ✅ Better error handling and monitoring
+- ✅ Production-ready configuration
+- ✅ Cost-effective serverless architecture
+
+This migration positions the application for better scalability, reliability, and easier maintenance while reducing operational overhead.

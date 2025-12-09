@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { userRepository } from '../../infrastructure/db';
-import { User } from '@atom-technical/domain/entities';
+import { userRepository } from '../../infrastructure/db.js';
+import { User } from '../../domain/entities/index.js';
 
 const router: Router = Router();
 

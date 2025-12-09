@@ -1,6 +1,6 @@
-import { Task } from '@atom-technical/domain/entities';
-import { TaskRepository } from '@atom-technical/domain/repositories';
-import { db } from '../firestore';
+import { Task } from '../../domain/entities/index.js';
+import { TaskRepository } from '../../domain/repositories/index.js';
+import { db } from '../firestore.js';
 import { Timestamp } from 'firebase-admin/firestore';
 
 const COLLECTION_NAME = 'tasks';

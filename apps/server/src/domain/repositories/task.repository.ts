@@ -1,4 +1,4 @@
-import { Task } from '../entities/task.entity';
+import { Task } from '../entities/task.entity.js';
 
 export interface TaskRepository {
   findByUserId(userId: string): Promise<Task[]>;

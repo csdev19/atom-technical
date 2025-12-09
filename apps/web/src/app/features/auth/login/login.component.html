@@ -4,6 +4,32 @@
       <mat-card-title>{{ titleText() }}</mat-card-title>
     </mat-card-header>
     <mat-card-content>
+      <!-- Health Check Status -->
+      <div class="health-check-container" [class.connected]="healthCheckStatus() === 'connected'" 
+           [class.disconnected]="healthCheckStatus() === 'disconnected'"
+           [class.checking]="healthCheckStatus() === 'checking'">
+        <div class="health-check-content">
+          <span class="health-status-icon">
+            @if (healthCheckStatus() === 'checking') {
+              <mat-icon>hourglass_empty</mat-icon>
+            } @else if (healthCheckStatus() === 'connected') {
+              <mat-icon>check_circle</mat-icon>
+            } @else {
+              <mat-icon>error</mat-icon>
+            }
+          </span>
+          <span class="health-check-text">{{ healthCheckMessage() }}</span>
+          @if (healthCheckTimestamp()) {
+            <span class="health-timestamp">({{ healthCheckTimestamp() | date:'short' }})</span>
+          }
+        </div>
+        <button mat-icon-button (click)="checkHealth()" [disabled]="healthCheckStatus() === 'checking'" 
+                matTooltip="Refresh connection status" class="refresh-btn">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+      
+      <div class="divider"></div>
       <mat-tab-group [selectedIndex]="selectedTabIndex()" (selectedIndexChange)="onTabChange($event)">
         <mat-tab label="Login">
           <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="auth-form">

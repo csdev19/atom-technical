@@ -124,6 +124,16 @@
   font-style: italic;
 }
 
+.server-version {
+  font-size: 11px;
+  opacity: 0.9;
+  font-weight: 600;
+  margin-left: 8px;
+  padding: 2px 6px;
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
 .refresh-btn {
   width: 32px;
   height: 32px;

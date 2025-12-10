@@ -36,6 +36,16 @@ export class HttpService {
     );
   }
 
+  /**
+   * Get API information including server version
+   */
+  getApiInfo(): Observable<{ version: string; name: string; environment: string; timestamp: string; endpoints: any }> {
+    return this.http.get<{ version: string; name: string; environment: string; timestamp: string; endpoints: any }>('info').pipe(
+      timeout(10000),
+      catchError(this.handleError)
+    );
+  }
+
   post<T>(url: string, body: any): Observable<T> {
     return this.http.post<T>(`${this.apiUrl}/${url}`, body).pipe(
       timeout(this.REQUEST_TIMEOUT),

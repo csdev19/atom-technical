@@ -6,11 +6,12 @@ import { from, switchMap, catchError, of } from 'rxjs';
 export const httpInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
 
-  // Skip auth for public endpoints (login, signup, health check)
+  // Skip auth for public endpoints (login, signup, health check, API info)
   const isPublicEndpoint = 
     req.url.includes('/auth/login') || 
     req.url.includes('/auth/signup') ||
-    req.url.includes('/health');
+    req.url.includes('/health') ||
+    req.url.includes('/info');
   
   if (isPublicEndpoint) {
     const clonedReq = req.clone({

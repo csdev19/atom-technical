@@ -22,6 +22,9 @@
           @if (healthCheckTimestamp()) {
             <span class="health-timestamp">({{ healthCheckTimestamp() | date:'short' }})</span>
           }
+          @if (serverVersion()) {
+            <span class="server-version">Version: {{ serverVersion() }}</span>
+          }
         </div>
         <button mat-icon-button (click)="checkHealth()" [disabled]="healthCheckStatus() === 'checking'" 
                 matTooltip="Refresh connection status" class="refresh-btn">

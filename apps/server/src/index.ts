@@ -1,10 +1,37 @@
 import 'dotenv/config'; // Load environment variables from .env file - MUST be first
 import express from 'express';
 import { onRequest } from 'firebase-functions/v2/https';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
 import './infrastructure/firestore.js'; // Initialize Firestore
 import userRoutes from './presentation/routes/user.routes.js';
 import taskRoutes from './presentation/routes/task.routes.js';
 import authRoutes from './presentation/routes/auth.routes.js';
+
+// Get package.json version
+// Works in both development (src/) and production (lib/) contexts
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+// Try multiple possible paths for package.json
+const possiblePaths = [
+  join(__dirname, '../../package.json'), // From lib/ in production
+  join(__dirname, '../package.json'),    // From src/ in development
+  join(process.cwd(), 'package.json')     // Fallback to current working directory
+];
+
+let packageJson: any = { version: 'unknown', name: 'server' };
+for (const path of possiblePaths) {
+  try {
+    packageJson = JSON.parse(readFileSync(path, 'utf-8'));
+    break;
+  } catch (error) {
+    // Try next path
+    continue;
+  }
+}
+
+const serverVersion = packageJson.version || 'unknown';
 
 const app: express.Express = express();
 
@@ -55,6 +82,22 @@ app.get('/health', (req, res) => {
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || 'development',
     functionTarget: process.env.FUNCTION_TARGET || 'local'
+  });
+});
+
+// API Info endpoint - returns server version and API information
+app.get('/api/info', (req, res) => {
+  res.json({
+    version: `v${serverVersion}`,
+    name: packageJson.name || 'server',
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date().toISOString(),
+    endpoints: {
+      health: '/health',
+      auth: '/api/auth',
+      users: '/api/users',
+      tasks: '/api/tasks'
+    }
   });
 });
 

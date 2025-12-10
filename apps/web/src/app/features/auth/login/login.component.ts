@@ -52,6 +52,7 @@ export class LoginComponent implements OnInit {
   healthCheckStatus = signal<'checking' | 'connected' | 'disconnected'>('checking');
   healthCheckMessage = signal('');
   healthCheckTimestamp = signal<string | null>(null);
+  serverVersion = signal<string | null>(null);
 
   isLoginMode = computed(() => this.authMode() === 'login');
   selectedTabIndex = computed(() => this.authMode() === 'login' ? 0 : 1);
@@ -60,6 +61,22 @@ export class LoginComponent implements OnInit {
 
   ngOnInit() {
     this.checkHealth();
+    this.loadServerVersion();
+  }
+
+  loadServerVersion() {
+    this.httpService.getApiInfo()
+      .pipe(
+        tap((info) => {
+          this.serverVersion.set(info.version);
+        }),
+        catchError((error) => {
+          console.warn('Failed to load server version:', error);
+          this.serverVersion.set(null);
+          return of(null);
+        })
+      )
+      .subscribe();
   }
 
   checkHealth() {

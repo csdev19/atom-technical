@@ -1,0 +1,68 @@
+name: Deploy Backend and Frontend to Production
+
+on:
+  push:
+    branches:
+      - production
+
+jobs:
+  deploy-production:
+    name: Deploy to production
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Build server functions
+        working-directory: apps/server
+        run: pnpm build:functions
+
+      - name: Deploy Backend to Firebase Functions
+        working-directory: apps/server
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          firebase use atom-technical-assessment --token $FIREBASE_TOKEN
+          firebase deploy --only functions --token $FIREBASE_TOKEN
+
+      - name: Build frontend for production
+        working-directory: apps/web
+        run: pnpm build:production
+
+      - name: Deploy Frontend to Firebase Hosting
+        working-directory: apps/web
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          firebase use atom-technical-assessment --token $FIREBASE_TOKEN
+          firebase deploy --only hosting --token $FIREBASE_TOKEN
+
+      - name: Deployment Summary
+        run: |
+          echo "✅ Deployment complete!"
+          echo ""
+          echo "Backend API: https://api-x6mgpnv4rq-uc.a.run.app"
+          echo "Frontend App: https://atom-technical-assessment.web.app"
+          echo ""
+          echo "Health Check: https://api-x6mgpnv4rq-uc.a.run.app/health"
+          echo "API Info: https://api-x6mgpnv4rq-uc.a.run.app/api/info"
+
